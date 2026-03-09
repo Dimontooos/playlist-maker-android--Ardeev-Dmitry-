@@ -1,3 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">My Application</string>
+    <string name="app_name">Playlist maker</string>
+    <string name="search_button_title">Поиск</string>
+    <string name="playlists_button_title">Плейлисты</string>
+    <string name="favorites_button_title">Избранное</string>
+    <string name="settings_button_title">Настройки</string>
+    <string name="button_click_message">Нажата кнопка "%1$s"</string>
 </resources>
