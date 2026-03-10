@@ -78,7 +78,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    color = Color(0xFFEAEAEA),
+                    color = Color.White,
                     shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)
                 )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
