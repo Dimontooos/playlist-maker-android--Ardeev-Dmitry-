@@ -1,6 +1,5 @@
 ﻿package com.example.myapplication
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -32,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -41,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.compose.rememberNavController
 import com.example.myapplication.ui.theme.MyApplicationTheme
 
 class MainActivity : ComponentActivity() {
@@ -48,16 +47,22 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MyApplicationTheme {
-                MainScreen(modifier = Modifier.fillMaxSize())
+                val navController = rememberNavController()
+                PlaylistHost(
+                    navController = navController,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }
 }
 
 @Composable
-fun MainScreen(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-
+fun MainScreen(
+    onSearchClick: () -> Unit,
+    onSettingsClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier = modifier.background(color = Color(0xFF3772D8))
     ) {
@@ -78,7 +83,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    color = Color(0xFFEAEAEA),
+                    color = Color.White,
                     shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)
                 )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -87,9 +92,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
             MainMenuItem(
                 title = stringResource(id = R.string.search_button_title),
                 icon = Icons.Outlined.Search,
-                onClick = {
-                    context.startActivity(Intent(context, SearchActivity::class.java))
-                }
+                onClick = onSearchClick
             )
             MainMenuItem(
                 title = stringResource(id = R.string.playlists_button_title),
@@ -104,9 +107,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
             MainMenuItem(
                 title = stringResource(id = R.string.settings_button_title),
                 icon = Icons.Filled.Settings,
-                onClick = {
-                    context.startActivity(Intent(context, SettingsActivity::class.java))
-                }
+                onClick = onSettingsClick
             )
         }
     }
@@ -161,6 +162,6 @@ private fun MainMenuItem(
 @Composable
 fun MainScreenPreview() {
     MyApplicationTheme {
-        MainScreen()
+        MainScreen(onSearchClick = {}, onSettingsClick = {})
     }
 }
