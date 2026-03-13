@@ -16,17 +16,17 @@ class AllTracksViewModel(
     private val tracksRepository: TracksRepository,
 ) : ViewModel() {
 
-    private val _allTracksScreenState = MutableStateFlow<SearchState>(SearchState.Loading)
+    private val _allTracksScreenState = MutableStateFlow<SearchState>(SearchState.Initial)
     val allTracksScreenState = _allTracksScreenState.asStateFlow()
 
     fun fetchData() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _allTracksScreenState.update { SearchState.Loading }
+                _allTracksScreenState.update { SearchState.Searching }
                 val list = tracksRepository.searchTracks("")
-                _allTracksScreenState.update { SearchState.Success(foundList = list) }
+                _allTracksScreenState.update { SearchState.Success(list = list) }
             } catch (e: IOException) {
-                _allTracksScreenState.update { SearchState.Error(e.message.toString()) }
+                _allTracksScreenState.update { SearchState.Fail(e.message.toString()) }
             }
         }
     }

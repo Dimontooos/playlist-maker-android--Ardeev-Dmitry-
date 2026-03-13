@@ -16,19 +16,28 @@ class SearchViewModel(
     private val tracksRepository: TracksRepository,
 ) : ViewModel() {
 
-    private val _allTracksScreenState = MutableStateFlow<SearchState>(SearchState.Loading)
-    val allTracksScreenState = _allTracksScreenState.asStateFlow()
+    private val _searchScreenState = MutableStateFlow<SearchState>(SearchState.Initial)
+    val searchScreenState = _searchScreenState.asStateFlow()
 
-    fun fetchData() {
+    fun search(whatSearch: String) {
+        if (whatSearch.isBlank()) {
+            _searchScreenState.update { SearchState.Initial }
+            return
+        }
+
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _allTracksScreenState.update { SearchState.Loading }
-                val list = tracksRepository.searchTracks("")
-                _allTracksScreenState.update { SearchState.Success(foundList = list) }
+                _searchScreenState.update { SearchState.Searching }
+                val list = tracksRepository.searchTracks(expression = whatSearch)
+                _searchScreenState.update { SearchState.Success(list = list) }
             } catch (e: IOException) {
-                _allTracksScreenState.update { SearchState.Error(e.message.toString()) }
+                _searchScreenState.update { SearchState.Fail(e.message.toString()) }
             }
         }
+    }
+
+    fun clear() {
+        _searchScreenState.update { SearchState.Initial }
     }
 
     companion object {

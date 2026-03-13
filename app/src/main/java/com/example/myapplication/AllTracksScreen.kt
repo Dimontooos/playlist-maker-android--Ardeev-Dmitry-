@@ -31,7 +31,7 @@ fun AllTracksScreen(modifier: Modifier, viewModel: AllTracksViewModel) {
     when (screenState) {
         is SearchState.Initial -> {}
 
-        is SearchState.Loading -> {
+        is SearchState.Searching -> {
             Box(
                 modifier = modifier
                     .fillMaxSize()
@@ -43,7 +43,7 @@ fun AllTracksScreen(modifier: Modifier, viewModel: AllTracksViewModel) {
         }
 
         is SearchState.Success -> {
-            val tracks = (screenState as SearchState.Success).foundList
+            val tracks = (screenState as SearchState.Success).list
             LazyColumn(
                 modifier = modifier
                     .fillMaxSize()
@@ -57,8 +57,8 @@ fun AllTracksScreen(modifier: Modifier, viewModel: AllTracksViewModel) {
             }
         }
 
-        is SearchState.Error -> {
-            val error = (screenState as SearchState.Error).error
+        is SearchState.Fail -> {
+            val error = (screenState as SearchState.Fail).error
             Box(
                 modifier = modifier
                     .fillMaxSize()

@@ -3,27 +3,18 @@
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.practicum.playlistmaker.presentation.SearchViewModel
 
 @Composable
 fun PlaylistHost(
     navController: NavController,
+    searchViewModel: SearchViewModel,
     modifier: Modifier = Modifier
 ) {
     val hostController = navController as NavHostController
-
-    fun navigateToMain() {
-        navController.navigate(PlaylistScreen.Main.route) {
-            popUpTo(navController.graph.findStartDestination().id) {
-                saveState = true
-            }
-            launchSingleTop = true
-            restoreState = true
-        }
-    }
 
     fun navigateToSearch() {
         navController.navigate(PlaylistScreen.Search.route)
@@ -49,7 +40,10 @@ fun PlaylistHost(
             )
         }
         composable(route = PlaylistScreen.Search.route) {
-            SearchScreen(onBackClick = { navigateBack() })
+            SearchScreen(
+                onBackClick = { navigateBack() },
+                viewModel = searchViewModel
+            )
         }
         composable(route = PlaylistScreen.Settings.route) {
             SettingsScreen(onBackClick = { navigateBack() })
