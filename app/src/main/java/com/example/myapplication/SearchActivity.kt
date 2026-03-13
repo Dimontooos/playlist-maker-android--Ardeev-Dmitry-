@@ -3,6 +3,7 @@
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -23,9 +26,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -43,15 +48,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import com.practicum.playlistmaker.presentation.SearchState
+import com.practicum.playlistmaker.presentation.SearchViewModel
 
 private val YsDisplayFontFamily = FontFamily(Font(R.font.ys_display_medium_regular))
 
 class SearchActivity : ComponentActivity() {
+    private val viewModel by viewModels<SearchViewModel> { SearchViewModel.getViewModelFactory() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             MyApplicationTheme {
-                SearchScreen(onBackClick = { finish() })
+                SearchScreen(onBackClick = { finish() }, viewModel = viewModel)
             }
         }
     }
@@ -60,9 +69,11 @@ class SearchActivity : ComponentActivity() {
 @Composable
 fun SearchScreen(
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    viewModel: SearchViewModel,
+    modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    val screenState by viewModel.searchScreenState.collectAsState()
 
     Column(
         modifier = modifier
@@ -99,9 +110,42 @@ fun SearchScreen(
         SearchInput(
             value = query,
             onValueChange = { query = it },
-            onSearchIconClick = { },
-            onClearClick = { if (query.isNotEmpty()) query = "" }
+            onSearchIconClick = { viewModel.search(query) },
+            onClearClick = {
+                query = ""
+                viewModel.clear()
+            }
         )
+
+        when (screenState) {
+            is SearchState.Initial -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(stringResource(id = R.string.search_enter_prompt))
+                }
+            }
+
+            is SearchState.Searching -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            is SearchState.Success -> {
+                val tracks = (screenState as SearchState.Success).list
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    items(tracks.size) { index ->
+                        TrackListItem(track = tracks[index], onClick = {})
+                    }
+                }
+            }
+
+            is SearchState.Fail -> {
+                val error = (screenState as SearchState.Fail).error
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(stringResource(id = R.string.search_error, error), color = Color.Red)
+                }
+            }
+        }
     }
 }
 
@@ -111,7 +155,7 @@ private fun SearchInput(
     onValueChange: (String) -> Unit,
     onSearchIconClick: () -> Unit,
     onClearClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier
@@ -182,6 +226,10 @@ private fun SearchInput(
 @Composable
 fun SearchScreenPreview() {
     MyApplicationTheme {
-        SearchScreen(onBackClick = {})
+        SearchScreen(onBackClick = {}, viewModel = SearchViewModel.getViewModelFactory().let { dummyFactory ->
+            @Suppress("UNCHECKED_CAST")
+            (dummyFactory.create(SearchViewModel::class.java) as SearchViewModel)
+        })
     }
 }
+
