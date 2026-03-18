@@ -52,7 +52,7 @@ fun AllTracksScreen(modifier: Modifier, viewModel: AllTracksViewModel) {
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 items(tracks.size) { index ->
-                    TrackListItem(track = tracks[index])
+                    TrackListItem(track = tracks[index], onClick = {})
                 }
             }
         }
