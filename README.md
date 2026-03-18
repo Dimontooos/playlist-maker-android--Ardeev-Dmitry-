@@ -19,3 +19,6 @@
 - Сделать SearchViewModel. Готово
 - Сделать SearchScreen. Готово
 
+Задачи принта 7:
+- Создан экран, на котором размещена кнопка FloatingActionButton.
+- Создана функция, отображающая ModalBottomSheet.
