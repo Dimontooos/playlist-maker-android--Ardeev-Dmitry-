@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,8 +27,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +52,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import com.practicum.playlistmaker.creator.Creator
 import com.practicum.playlistmaker.presentation.SearchState
 import com.practicum.playlistmaker.presentation.SearchViewModel
 
@@ -70,10 +75,13 @@ class SearchActivity : ComponentActivity() {
 fun SearchScreen(
     onBackClick: () -> Unit,
     viewModel: SearchViewModel,
+    onTrackClick: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    val historyList by viewModel.historyList.collectAsState()
     val screenState by viewModel.searchScreenState.collectAsState()
+    val isHistoryVisible = screenState is SearchState.Initial && query.isEmpty() && historyList.isNotEmpty()
 
     Column(
         modifier = modifier
@@ -81,13 +89,13 @@ fun SearchScreen(
             .background(Color.White)
             .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(44.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = Icons.Default.ArrowBack,
@@ -95,7 +103,7 @@ fun SearchScreen(
                 tint = Color(0xFF1A1B22),
                 modifier = Modifier
                     .size(22.dp)
-                    .clickable(onClick = onBackClick)
+                    .clickable(onClick = onBackClick),
             )
             Text(
                 text = stringResource(id = R.string.search_button_title),
@@ -103,24 +111,50 @@ fun SearchScreen(
                 fontWeight = FontWeight.Medium,
                 fontSize = 21.sp,
                 color = Color(0xFF1A1B22),
-                modifier = Modifier.padding(start = 20.dp)
+                modifier = Modifier.padding(start = 20.dp),
             )
         }
 
-        SearchInput(
-            value = query,
-            onValueChange = { query = it },
-            onSearchIconClick = { viewModel.search(query) },
-            onClearClick = {
-                query = ""
-                viewModel.clear()
-            }
-        )
+        if (isHistoryVisible) {
+            SearchHistoryPanel(
+                value = query,
+                historyList = historyList,
+                onValueChange = {
+                    query = it
+                    viewModel.updateQuery(it)
+                },
+                onSearchIconClick = { viewModel.search(query) },
+                onClearClick = {
+                    query = ""
+                    viewModel.clearSearch()
+                },
+                onHistoryClick = { selected ->
+                    query = selected
+                    viewModel.updateQuery(selected)
+                    viewModel.search(selected)
+                },
+            )
+        } else {
+            SearchInput(
+                value = query,
+                onValueChange = {
+                    query = it
+                    viewModel.updateQuery(it)
+                },
+                onSearchIconClick = { viewModel.search(query) },
+                onClearClick = {
+                    query = ""
+                    viewModel.clearSearch()
+                },
+            )
+        }
 
         when (screenState) {
             is SearchState.Initial -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(id = R.string.search_enter_prompt))
+                if (!isHistoryVisible) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(stringResource(id = R.string.search_enter_prompt))
+                    }
                 }
             }
 
@@ -132,9 +166,16 @@ fun SearchScreen(
 
             is SearchState.Success -> {
                 val tracks = (screenState as SearchState.Success).list
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    items(tracks.size) { index ->
-                        TrackListItem(track = tracks[index], onClick = {})
+                if (tracks.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(stringResource(id = R.string.search_nothing_found))
+                    }
+                } else {
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        items(tracks.size) { index ->
+                            val track = tracks[index]
+                            TrackListItem(track = track, onClick = { onTrackClick(track.id) })
+                        }
                     }
                 }
             }
@@ -150,20 +191,93 @@ fun SearchScreen(
 }
 
 @Composable
+private fun SearchHistoryPanel(
+    value: String,
+    historyList: List<String>,
+    onValueChange: (String) -> Unit,
+    onSearchIconClick: () -> Unit,
+    onClearClick: () -> Unit,
+    onHistoryClick: (String) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(color = Color(0xFFD9DBDE), shape = RoundedCornerShape(8.dp))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+    ) {
+        SearchInput(
+            value = value,
+            onValueChange = onValueChange,
+            onSearchIconClick = onSearchIconClick,
+            onClearClick = onClearClick,
+            flatBackground = true,
+        )
+        HorizontalDivider(
+            modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
+            thickness = 1.dp,
+            color = Color(0xFFC9CCD2),
+        )
+        HistoryRequests(
+            historyList = historyList,
+            onClick = onHistoryClick,
+        )
+    }
+}
+
+@Composable
+fun HistoryRequests(
+    historyList: List<String>,
+    onClick: (String) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 200.dp),
+    ) {
+        items(historyList.size) { index ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onClick(historyList[index]) }
+                    .padding(vertical = 9.dp, horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.History,
+                    contentDescription = null,
+                    tint = Color(0xFF9F9F9F),
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = historyList[index],
+                    color = Color(0xFF1A1B22),
+                    fontSize = 17.sp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun SearchInput(
     value: String,
     onValueChange: (String) -> Unit,
     onSearchIconClick: () -> Unit,
     onClearClick: () -> Unit,
+    flatBackground: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(36.dp)
-            .background(color = Color(0xFFD9DBDE), shape = RoundedCornerShape(8.dp))
+            .background(
+                color = if (flatBackground) Color.Transparent else Color(0xFFD9DBDE),
+                shape = RoundedCornerShape(8.dp),
+            )
             .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = Icons.Default.Search,
@@ -171,14 +285,14 @@ private fun SearchInput(
             tint = Color(0xFF9F9F9F),
             modifier = Modifier
                 .size(20.dp)
-                .clickable(onClick = onSearchIconClick)
+                .clickable(onClick = onSearchIconClick),
         )
 
         Box(
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 8.dp),
-            contentAlignment = Alignment.CenterStart
+            contentAlignment = Alignment.CenterStart,
         ) {
             if (value.isEmpty()) {
                 Text(
@@ -187,7 +301,7 @@ private fun SearchInput(
                     fontWeight = FontWeight.Medium,
                     color = Color(0xFF9F9F9F),
                     fontSize = 22.sp,
-                    lineHeight = 22.sp
+                    lineHeight = 22.sp,
                 )
             }
 
@@ -200,10 +314,10 @@ private fun SearchInput(
                     fontWeight = FontWeight.Normal,
                     color = Color(0xFF1A1B22),
                     fontSize = 22.sp,
-                    lineHeight = 22.sp
+                    lineHeight = 22.sp,
                 ),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
         }
 
@@ -214,7 +328,7 @@ private fun SearchInput(
                 tint = Color(0xFF9F9F9F),
                 modifier = Modifier
                     .size(20.dp)
-                    .clickable(onClick = onClearClick)
+                    .clickable(onClick = onClearClick),
             )
         } else {
             Spacer(modifier = Modifier.size(20.dp))
@@ -226,10 +340,9 @@ private fun SearchInput(
 @Composable
 fun SearchScreenPreview() {
     MyApplicationTheme {
-        SearchScreen(onBackClick = {}, viewModel = SearchViewModel.getViewModelFactory().let { dummyFactory ->
-            @Suppress("UNCHECKED_CAST")
-            (dummyFactory.create(SearchViewModel::class.java) as SearchViewModel)
-        })
+        SearchScreen(
+            onBackClick = {},
+            viewModel = SearchViewModel(Creator.getTracksRepository())
+        )
     }
 }
-

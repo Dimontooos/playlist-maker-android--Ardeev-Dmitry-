@@ -20,4 +20,6 @@
 
     <string name="search_enter_prompt">Введите строку для поиска</string>
     <string name="search_error">Ошибка: %1$s</string>
+    <string name="search_nothing_found">Ничего не найдено</string>
+    <string name="favorites_empty">В избранном пока пусто</string>
 </resources>

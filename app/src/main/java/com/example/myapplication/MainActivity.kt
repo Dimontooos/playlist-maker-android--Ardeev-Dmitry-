@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,16 +26,9 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.KeyboardArrowRight
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,15 +41,30 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.compose.rememberNavController
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import com.practicum.playlistmaker.presentation.FavoritesViewModel
+import com.practicum.playlistmaker.presentation.PlaylistsViewModel
+import com.practicum.playlistmaker.presentation.SearchViewModel
 
 class MainActivity : ComponentActivity() {
+    private val searchViewModel by viewModels<SearchViewModel> { SearchViewModel.getViewModelFactory() }
+    private val playlistsViewModel by viewModels<PlaylistsViewModel> { PlaylistsViewModel.getViewModelFactory() }
+    private val favoritesViewModel by viewModels<FavoritesViewModel> { FavoritesViewModel.getViewModelFactory() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             MyApplicationTheme {
-                BottomSheetDemoScreen(modifier = Modifier.fillMaxSize())
+                val navController = rememberNavController()
+                PlaylistHost(
+                    navController = navController,
+                    searchViewModel = searchViewModel,
+                    playlistsViewModel = playlistsViewModel,
+                    favoritesViewModel = favoritesViewModel,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }
@@ -63,7 +72,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainScreen(
-    onSearchClick: () -> Unit,
+    onSongsClick: () -> Unit,
+    onPlaylistsClick: () -> Unit,
+    onFavoritesClick: () -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -96,17 +107,17 @@ fun MainScreen(
             MainMenuItem(
                 title = stringResource(id = R.string.search_button_title),
                 icon = Icons.Outlined.Search,
-                onClick = onSearchClick
+                onClick = onSongsClick
             )
             MainMenuItem(
                 title = stringResource(id = R.string.playlists_button_title),
                 icon = Icons.Filled.LibraryMusic,
-                onClick = {}
+                onClick = onPlaylistsClick
             )
             MainMenuItem(
                 title = stringResource(id = R.string.favorites_button_title),
                 icon = Icons.Outlined.FavoriteBorder,
-                onClick = {}
+                onClick = onFavoritesClick
             )
             MainMenuItem(
                 title = stringResource(id = R.string.settings_button_title),
@@ -166,6 +177,6 @@ private fun MainMenuItem(
 @Composable
 fun MainScreenPreview() {
     MyApplicationTheme {
-        MainScreen(onSearchClick = {}, onSettingsClick = {})
+        MainScreen(onSongsClick = {}, onPlaylistsClick = {}, onFavoritesClick = {}, onSettingsClick = {})
     }
 }

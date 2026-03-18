@@ -1,28 +1,38 @@
-﻿package com.practicum.playlistmaker.data
+package com.practicum.playlistmaker.data
 
-import com.practicum.playlistmaker.data.dto.TracksSearchRequest
-import com.practicum.playlistmaker.data.dto.TracksSearchResponse
-import com.practicum.playlistmaker.domain.api.NetworkClient
 import com.practicum.playlistmaker.domain.api.TracksRepository
 import com.practicum.playlistmaker.domain.models.Track
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 
 class TracksRepositoryImpl(
-    private val networkClient: NetworkClient,
+    private val database: DatabaseMock,
 ) : TracksRepository {
 
     override suspend fun searchTracks(expression: String): List<Track> {
-        val response = networkClient.doRequest(TracksSearchRequest(expression))
-        delay(1000)
-        return if (response is TracksSearchResponse && response.resultCode == 200) {
-            response.results.map {
-                val seconds = it.trackTimeMillis / 1000
-                val minutes = seconds / 60
-                val trackTime = "%02d".format(minutes) + ":" + "%02d".format(seconds - minutes * 60)
-                Track(it.trackName, it.artistName, trackTime)
-            }
-        } else {
-            emptyList()
-        }
+        return database.searchTracks(expression)
+    }
+
+    override fun getTrackByNameAndArtist(track: Track): Flow<Track?> {
+        return database.getTrackByNameAndArtist(track)
+    }
+
+    override suspend fun insertTrackToPlaylist(track: Track, playlistId: Long) {
+        database.insertTrack(track.copy(playlistId = playlistId))
+    }
+
+    override suspend fun deleteTrackFromPlaylist(track: Track) {
+        database.insertTrack(track.copy(playlistId = 0))
+    }
+
+    override suspend fun updateTrackFavoriteStatus(track: Track, isFavorite: Boolean) {
+        database.insertTrack(track.copy(favorite = isFavorite))
+    }
+
+    override fun deleteTracksByPlaylistId(playlistId: Long) {
+        database.deleteTracksByPlaylistId(playlistId)
+    }
+
+    override fun getFavoriteTracks(): Flow<List<Track>> {
+        return database.getFavoriteTracks()
     }
 }
