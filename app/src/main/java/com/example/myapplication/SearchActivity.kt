@@ -53,11 +53,9 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.theme.MyApplicationTheme
-import com.practicum.playlistmaker.creator.Creator
 import com.practicum.playlistmaker.presentation.SearchState
 import com.practicum.playlistmaker.presentation.SearchViewModel
 
@@ -375,16 +373,5 @@ private fun SearchInput(
         } else {
             Spacer(modifier = Modifier.size(20.dp))
         }
-    }
-}
-
-@Preview(showBackground = true, widthDp = 360, heightDp = 780)
-@Composable
-fun SearchScreenPreview() {
-    MyApplicationTheme {
-        SearchScreen(
-            onBackClick = {},
-            viewModel = SearchViewModel(Creator.getTracksRepository()),
-        )
     }
 }
