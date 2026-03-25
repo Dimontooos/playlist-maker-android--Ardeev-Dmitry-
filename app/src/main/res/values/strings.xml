@@ -21,5 +21,18 @@
     <string name="search_enter_prompt">Введите строку для поиска</string>
     <string name="search_error">Ошибка: %1$s</string>
     <string name="search_nothing_found">Ничего не найдено</string>
+    <string name="search_server_error">Ошибка сервера</string>
+    <string name="search_retry">Обновить</string>
     <string name="favorites_empty">В избранном пока пусто</string>
+    <string name="favorites_tracks_title">Избранные треки</string>
+    <string name="favorites_media_empty">Ваша медиатека пуста</string>
+    <string name="playlist_tracks_count">%1$d треков</string>
+    <string name="new_playlist_title">Новый плейлист</string>
+    <string name="new_playlist_name">Название</string>
+    <string name="new_playlist_description">Описание</string>
+    <string name="save_button">Сохранить</string>
+    <string name="playlist_not_found">Плейлист не найден</string>
+    <string name="playlist_no_description">Без описания</string>
+    <string name="track_not_found">Трек не найден</string>
+    <string name="track_details_title">Детали трека</string>
 </resources>

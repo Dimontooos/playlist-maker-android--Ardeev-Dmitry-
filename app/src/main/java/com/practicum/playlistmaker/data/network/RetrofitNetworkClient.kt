@@ -1,16 +1,27 @@
-﻿package com.practicum.playlistmaker.data.network
+package com.practicum.playlistmaker.data.network
 
-import com.practicum.playlistmaker.creator.Storage
-import com.practicum.playlistmaker.domain.api.NetworkClient
 import com.practicum.playlistmaker.data.dto.TracksSearchRequest
 import com.practicum.playlistmaker.data.dto.TracksSearchResponse
+import com.practicum.playlistmaker.domain.api.NetworkClient
 
 class RetrofitNetworkClient(
-    private val storage: Storage,
+    private val api: ITunesSearchApi,
 ) : NetworkClient {
 
-    override fun doRequest(request: Any): TracksSearchResponse {
-        val searchList = storage.search((request as TracksSearchRequest).expression)
-        return TracksSearchResponse(searchList).apply { resultCode = 200 }
+    override fun doRequest(dto: Any): TracksSearchResponse {
+        if (dto !is TracksSearchRequest) {
+            return TracksSearchResponse().apply { resultCode = 400 }
+        }
+
+        return try {
+            val response = api.search(dto.expression).execute()
+            if (response.isSuccessful) {
+                response.body()?.apply { resultCode = 200 } ?: TracksSearchResponse().apply { resultCode = 500 }
+            } else {
+                TracksSearchResponse().apply { resultCode = response.code() }
+            }
+        } catch (_: Throwable) {
+            TracksSearchResponse().apply { resultCode = -1 }
+        }
     }
 }

@@ -1,3 +1,10 @@
-﻿package com.practicum.playlistmaker.data.dto
+package com.practicum.playlistmaker.data.dto
 
-class TracksSearchResponse(val results: List<TrackDto>) : BaseResponse()
+import com.google.gson.annotations.SerializedName
+
+data class TracksSearchResponse(
+    @SerializedName("resultCount")
+    val resultCount: Int = 0,
+    @SerializedName("results")
+    val results: List<TrackDto> = emptyList(),
+) : BaseResponse()

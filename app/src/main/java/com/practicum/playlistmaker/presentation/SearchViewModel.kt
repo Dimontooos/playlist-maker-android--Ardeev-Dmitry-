@@ -23,6 +23,7 @@ class SearchViewModel(
     private val _searchQuery = MutableStateFlow("")
     private val _searchScreenState = MutableStateFlow<SearchState>(SearchState.Initial)
     private val _historyList = MutableStateFlow<List<String>>(emptyList())
+    private var lastFailedQuery: String? = null
 
     val searchScreenState = _searchScreenState.asStateFlow()
     val historyList = _historyList.asStateFlow()
@@ -39,8 +40,9 @@ class SearchViewModel(
                 .debounce(1000)
                 .distinctUntilChanged()
                 .collect { query ->
-                    if (query.isNotEmpty()) {
-                        performSearch(query)
+                    val normalizedQuery = normalizeQuery(query)
+                    if (normalizedQuery.isNotEmpty()) {
+                        performSearch(normalizedQuery)
                     } else {
                         _searchScreenState.update { SearchState.Initial }
                     }
@@ -53,8 +55,9 @@ class SearchViewModel(
     }
 
     fun search(whatSearch: String) {
-        if (whatSearch.isBlank()) return
-        performSearch(whatSearch)
+        val normalizedQuery = normalizeQuery(whatSearch)
+        if (normalizedQuery.isEmpty()) return
+        performSearch(normalizedQuery)
     }
 
     private fun performSearch(request: String) {
@@ -63,8 +66,10 @@ class SearchViewModel(
                 _searchScreenState.update { SearchState.Searching }
                 searchHistoryRepository.addToHistory(request)
                 val list = tracksRepository.searchTracks(expression = request)
+                lastFailedQuery = null
                 _searchScreenState.update { SearchState.Success(list = list) }
             } catch (e: IOException) {
+                lastFailedQuery = request
                 _searchScreenState.update { SearchState.Fail(e.message.toString()) }
             }
         }
@@ -77,6 +82,17 @@ class SearchViewModel(
 
     fun clear() {
         clearSearch()
+    }
+
+    fun retryLastRequest() {
+        val query = lastFailedQuery ?: return
+        performSearch(query)
+    }
+
+    private fun normalizeQuery(query: String): String {
+        return query
+            .trim()
+            .replace("\\s+".toRegex(), " ")
     }
 
     companion object {
