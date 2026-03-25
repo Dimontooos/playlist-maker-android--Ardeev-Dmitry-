@@ -106,8 +106,8 @@ class Storage {
         ),
     )
 
-    private fun normalize(value: String): String {
-        return value.trim().lowercase().replace('ё', 'е')
+    private fun normalize(value: String?): String {
+        return value.orEmpty().trim().lowercase().replace('ё', 'е')
     }
 
     fun search(request: String): List<TrackDto> {

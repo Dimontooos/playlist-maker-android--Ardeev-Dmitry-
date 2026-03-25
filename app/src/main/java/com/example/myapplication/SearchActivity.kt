@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -42,6 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -79,6 +84,8 @@ fun SearchScreen(
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     val historyList by viewModel.historyList.collectAsState()
     val screenState by viewModel.searchScreenState.collectAsState()
     val isHistoryVisible = screenState is SearchState.Initial && query.isEmpty() && historyList.isNotEmpty()
@@ -109,7 +116,7 @@ fun SearchScreen(
                 text = stringResource(id = R.string.search_button_title),
                 fontFamily = YsDisplayFontFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = 21.sp,
+                fontSize = 24.sp,
                 color = Color(0xFF1A1B22),
                 modifier = Modifier.padding(start = 20.dp),
             )
@@ -127,6 +134,8 @@ fun SearchScreen(
                 onClearClick = {
                     query = ""
                     viewModel.clearSearch()
+                    focusManager.clearFocus(force = true)
+                    keyboardController?.hide()
                 },
                 onHistoryClick = { selected ->
                     query = selected
@@ -145,6 +154,8 @@ fun SearchScreen(
                 onClearClick = {
                     query = ""
                     viewModel.clearSearch()
+                    focusManager.clearFocus(force = true)
+                    keyboardController?.hide()
                 },
             )
         }
@@ -167,9 +178,9 @@ fun SearchScreen(
             is SearchState.Success -> {
                 val tracks = (screenState as SearchState.Success).list
                 if (tracks.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(stringResource(id = R.string.search_nothing_found))
-                    }
+                    SearchPlaceholder(
+                        title = stringResource(id = R.string.search_nothing_found),
+                    )
                 } else {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(tracks.size) { index ->
@@ -181,9 +192,40 @@ fun SearchScreen(
             }
 
             is SearchState.Fail -> {
-                val error = (screenState as SearchState.Fail).error
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(id = R.string.search_error, error), color = Color.Red)
+                SearchPlaceholder(
+                    title = stringResource(id = R.string.search_server_error),
+                    actionTitle = stringResource(id = R.string.search_retry),
+                    onActionClick = { viewModel.retryLastRequest() },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchPlaceholder(
+    title: String,
+    actionTitle: String? = null,
+    onActionClick: (() -> Unit)? = null,
+) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(
+                painter = painterResource(id = R.drawable.ic_music),
+                contentDescription = null,
+                modifier = Modifier.size(90.dp),
+            )
+            Text(
+                text = title,
+                color = Color(0xFF1A1B22),
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            if (!actionTitle.isNullOrEmpty() && onActionClick != null) {
+                Button(
+                    onClick = onActionClick,
+                    modifier = Modifier.padding(top = 12.dp),
+                ) {
+                    Text(actionTitle)
                 }
             }
         }
@@ -300,8 +342,8 @@ private fun SearchInput(
                     fontFamily = YsDisplayFontFamily,
                     fontWeight = FontWeight.Medium,
                     color = Color(0xFF9F9F9F),
-                    fontSize = 22.sp,
-                    lineHeight = 22.sp,
+                    fontSize = 16.sp,
+                    lineHeight = 20.sp,
                 )
             }
 
@@ -313,8 +355,8 @@ private fun SearchInput(
                     fontFamily = YsDisplayFontFamily,
                     fontWeight = FontWeight.Normal,
                     color = Color(0xFF1A1B22),
-                    fontSize = 22.sp,
-                    lineHeight = 22.sp,
+                    fontSize = 16.sp,
+                    lineHeight = 20.sp,
                 ),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 modifier = Modifier.fillMaxWidth(),
@@ -342,7 +384,7 @@ fun SearchScreenPreview() {
     MyApplicationTheme {
         SearchScreen(
             onBackClick = {},
-            viewModel = SearchViewModel(Creator.getTracksRepository())
+            viewModel = SearchViewModel(Creator.getTracksRepository()),
         )
     }
 }

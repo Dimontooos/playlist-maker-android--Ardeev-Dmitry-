@@ -10,15 +10,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,8 +26,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.practicum.playlistmaker.domain.models.Playlist
@@ -42,29 +42,33 @@ fun PlaylistListItem(playlist: Playlist, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Image(
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier
+                .size(48.dp),
             painter = painterResource(id = R.drawable.ic_music),
             contentDescription = playlist.name,
-            colorFilter = ColorFilter.tint(Color.Gray),
         )
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(start = 12.dp),
+                .padding(start = 8.dp),
             horizontalAlignment = Alignment.Start,
         ) {
-            Text(playlist.name, fontSize = 16.sp, color = Color(0xFF1A1B22))
-            val text = "${playlist.tracks.size} tracks"
-            Text(text, fontSize = 11.sp, color = Color.Gray)
+            Text(
+                text = playlist.name,
+                fontSize = 28.sp,
+                lineHeight = 28.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFF1A1B22),
+            )
+            Text(
+                text = stringResource(R.string.playlist_tracks_count, playlist.tracks.size),
+                fontSize = 12.sp,
+                lineHeight = 14.sp,
+                color = Color(0xFFAEAFB4),
+            )
         }
-        Icon(
-            imageVector = Icons.Default.ChevronRight,
-            contentDescription = null,
-            tint = Color(0xFFA0A2A6),
-        )
     }
 }
 
@@ -82,6 +86,7 @@ fun PlaylistsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
                 .padding(top = 8.dp),
         ) {
             Row(
@@ -92,25 +97,30 @@ fun PlaylistsScreen(
             ) {
                 Icon(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(24.dp)
                         .clickable { navigateBack() },
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = null,
                 )
-                Text("Playlists", fontSize = 28.sp, modifier = Modifier.padding(start = 8.dp))
+                Text(
+                    text = stringResource(R.string.playlists_button_title),
+                    fontSize = 24.sp,
+                    lineHeight = 24.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(start = 12.dp),
+                )
             }
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp, start = 8.dp, end = 8.dp),
+                    .padding(top = 8.dp, start = 12.dp, end = 12.dp),
             ) {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(playlists) { playlist ->
                         PlaylistListItem(playlist = playlist) {
                             navigateToPlaylist(playlist.id)
                         }
-                        HorizontalDivider(thickness = 0.5.dp)
                     }
                 }
             }
@@ -121,7 +131,7 @@ fun PlaylistsScreen(
                 .padding(32.dp)
                 .align(Alignment.BottomEnd),
             onClick = addNewPlaylist,
-            containerColor = Color.Gray,
+            containerColor = Color(0xFFC4C7CC),
             contentColor = Color.White,
             shape = CircleShape,
         ) {
