@@ -40,9 +40,9 @@ class SearchViewModel(
                 .debounce(1000)
                 .distinctUntilChanged()
                 .collect { query ->
-                    val normalizedQuery = normalizeQuery(query)
-                    if (normalizedQuery.isNotEmpty()) {
-                        performSearch(normalizedQuery)
+                    val normalized = normalizeQuery(query)
+                    if (normalized.isNotEmpty()) {
+                        performSearch(normalized)
                     } else {
                         _searchScreenState.update { SearchState.Initial }
                     }
@@ -55,9 +55,9 @@ class SearchViewModel(
     }
 
     fun search(whatSearch: String) {
-        val normalizedQuery = normalizeQuery(whatSearch)
-        if (normalizedQuery.isEmpty()) return
-        performSearch(normalizedQuery)
+        val normalized = normalizeQuery(whatSearch)
+        if (normalized.isBlank()) return
+        performSearch(normalized)
     }
 
     private fun performSearch(request: String) {

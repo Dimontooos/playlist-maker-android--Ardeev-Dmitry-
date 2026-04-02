@@ -1,68 +1,81 @@
-package com.practicum.playlistmaker.data
+﻿package com.practicum.playlistmaker.data
 
+import com.practicum.playlistmaker.data.database.AppDatabase
+import com.practicum.playlistmaker.data.database.converter.toEntity
+import com.practicum.playlistmaker.data.database.converter.toTrack
 import com.practicum.playlistmaker.data.dto.TrackDto
 import com.practicum.playlistmaker.data.dto.TracksSearchRequest
 import com.practicum.playlistmaker.data.dto.TracksSearchResponse
-import com.practicum.playlistmaker.domain.api.TracksRepository
 import com.practicum.playlistmaker.domain.api.NetworkClient
+import com.practicum.playlistmaker.domain.api.TracksRepository
 import com.practicum.playlistmaker.domain.models.Track
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.io.IOException
 
 class TracksRepositoryImpl(
-    private val database: DatabaseMock,
     private val networkClient: NetworkClient,
+    database: AppDatabase,
 ) : TracksRepository {
 
+    private val dao = database.tracksDao()
+
     override suspend fun searchTracks(expression: String): List<Track> {
-        if (expression.isBlank()) return database.searchTracks("")
+        if (expression.isBlank()) {
+            return dao.getAllTracks().map { it.toTrack() }
+        }
 
         val response = networkClient.doRequest(TracksSearchRequest(expression))
-        if (response.resultCode != 200) throw IOException("Search request failed: ${response.resultCode}")
+        if (response.resultCode != 200) {
+            throw IOException("Search request failed: ${response.resultCode}")
+        }
 
-        val localById = database.searchTracks("").associateBy { it.id }
-        return (response as? TracksSearchResponse)
-            ?.results
-            .orEmpty()
-            .mapNotNull { dto -> mapDtoToTrack(dto) }
-            .map { remoteTrack ->
-                val local = localById[remoteTrack.id]
-                if (local == null) {
-                    database.insertTrack(remoteTrack)
-                    remoteTrack
-                } else {
-                    val merged = remoteTrack.copy(
-                        favorite = local.favorite,
-                        playlistId = local.playlistId,
-                    )
-                    database.insertTrack(merged)
-                    merged
-                }
+        val searchResults = (response as? TracksSearchResponse)?.results.orEmpty()
+
+        return searchResults.mapNotNull { dto ->
+            val mapped = mapDtoToTrack(dto) ?: return@mapNotNull null
+
+            val local = dao.getTrackByNameAndArtistOnce(
+                name = mapped.trackName,
+                artist = mapped.artistName,
+            )?.toTrack()
+
+            val merged = if (local != null) {
+                mapped.copy(
+                    favorite = local.favorite,
+                    playlistId = local.playlistId,
+                )
+            } else {
+                mapped
             }
+
+            dao.insertTrack(merged.toEntity())
+            merged
+        }
     }
 
     override fun getTrackByNameAndArtist(track: Track): Flow<Track?> {
-        return database.getTrackByNameAndArtist(track)
+        return dao.getTrackByNameAndArtist(track.trackName, track.artistName).map { it?.toTrack() }
     }
 
     override suspend fun insertTrackToPlaylist(track: Track, playlistId: Long) {
-        database.insertTrack(track.copy(playlistId = playlistId))
+        dao.insertTrack(track.copy(playlistId = playlistId).toEntity())
     }
 
     override suspend fun deleteTrackFromPlaylist(track: Track) {
-        database.insertTrack(track.copy(playlistId = 0))
+        dao.insertTrack(track.copy(playlistId = 0).toEntity())
     }
 
     override suspend fun updateTrackFavoriteStatus(track: Track, isFavorite: Boolean) {
-        database.insertTrack(track.copy(favorite = isFavorite))
+        dao.insertTrack(track.copy(favorite = isFavorite).toEntity())
     }
 
-    override fun deleteTracksByPlaylistId(playlistId: Long) {
-        database.deleteTracksByPlaylistId(playlistId)
+    override suspend fun deleteTracksByPlaylistId(playlistId: Long) {
+        dao.deleteTracksByPlaylistId(playlistId)
     }
 
     override fun getFavoriteTracks(): Flow<List<Track>> {
-        return database.getFavoriteTracks()
+        return dao.getFavoriteTracks().map { list -> list.map { it.toTrack() } }
     }
 
     private fun mapDtoToTrack(dto: TrackDto): Track? {
