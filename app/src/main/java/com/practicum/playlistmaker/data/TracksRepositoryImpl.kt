@@ -1,4 +1,4 @@
-package com.practicum.playlistmaker.data
+﻿package com.practicum.playlistmaker.data
 
 import com.practicum.playlistmaker.data.database.AppDatabase
 import com.practicum.playlistmaker.data.database.converter.toEntity
@@ -11,29 +11,46 @@ import com.practicum.playlistmaker.domain.api.TracksRepository
 import com.practicum.playlistmaker.domain.models.Track
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
 class TracksRepositoryImpl(
     private val networkClient: NetworkClient,
     database: AppDatabase,
 ) : TracksRepository {
+
     private val dao = database.tracksDao()
 
     override suspend fun searchTracks(expression: String): List<Track> {
-        val response = networkClient.doRequest(TracksSearchRequest(expression))
-        if (response.resultCode != 200) return emptyList()
+        if (expression.isBlank()) {
+            return dao.getAllTracks().map { it.toTrack() }
+        }
 
-        return (response as TracksSearchResponse).results.map { dto ->
+        val response = networkClient.doRequest(TracksSearchRequest(expression))
+        if (response.resultCode != 200) {
+            throw IOException("Search request failed: ${response.resultCode}")
+        }
+
+        val searchResults = (response as? TracksSearchResponse)?.results.orEmpty()
+
+        return searchResults.mapNotNull { dto ->
+            val mapped = mapDtoToTrack(dto) ?: return@mapNotNull null
+
             val local = dao.getTrackByNameAndArtistOnce(
-                name = dto.trackName,
-                artist = dto.artistName,
+                name = mapped.trackName,
+                artist = mapped.artistName,
             )?.toTrack()
 
-            val mapped = dto.toTrack(
-                favorite = local?.favorite ?: false,
-                playlistId = local?.playlistId ?: 0L,
-            )
-            dao.insertTrack(mapped.toEntity())
-            mapped
+            val merged = if (local != null) {
+                mapped.copy(
+                    favorite = local.favorite,
+                    playlistId = local.playlistId,
+                )
+            } else {
+                mapped
+            }
+
+            dao.insertTrack(merged.toEntity())
+            merged
         }
     }
 
@@ -61,18 +78,26 @@ class TracksRepositoryImpl(
         return dao.getFavoriteTracks().map { list -> list.map { it.toTrack() } }
     }
 
-    private fun TrackDto.toTrack(favorite: Boolean, playlistId: Long): Track {
-        val totalSeconds = trackTimeMillis / 1000
+    private fun mapDtoToTrack(dto: TrackDto): Track? {
+        val trackName = dto.trackName?.trim().orEmpty()
+        val artistName = dto.artistName?.trim().orEmpty()
+        if (trackName.isEmpty() && artistName.isEmpty()) return null
+
+        val id = dto.trackId ?: kotlin.math.abs("$trackName|$artistName".hashCode().toLong())
+        val durationMillis = dto.trackTimeMillis ?: 0L
+        val totalSeconds = (durationMillis / 1000L).toInt().coerceAtLeast(0)
         val minutes = totalSeconds / 60
         val seconds = totalSeconds % 60
+        val trackTime = String.format("%02d:%02d", minutes, seconds)
+
         return Track(
-            id = (trackName + "|" + artistName).hashCode().toLong(),
-            trackName = trackName,
-            artistName = artistName,
-            trackTime = String.format("%02d:%02d", minutes, seconds),
-            image = "",
-            favorite = favorite,
-            playlistId = playlistId,
+            id = id,
+            trackName = if (trackName.isEmpty()) "Unknown track" else trackName,
+            artistName = if (artistName.isEmpty()) "Unknown artist" else artistName,
+            trackTime = trackTime,
+            image = dto.artworkUrl100.orEmpty(),
+            favorite = false,
+            playlistId = 0L,
         )
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -20,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.practicum.playlistmaker.presentation.PlaylistsViewModel
@@ -36,6 +38,7 @@ fun NewPlaylistScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .padding(16.dp),
     ) {
         Row(
@@ -49,7 +52,11 @@ fun NewPlaylistScreen(
                     .size(28.dp)
                     .clickable(onClick = onBackClick),
             )
-            Text("New playlist", fontSize = 24.sp, modifier = Modifier.padding(start = 8.dp))
+            Text(
+                text = stringResource(id = R.string.new_playlist_title),
+                fontSize = 24.sp,
+                modifier = Modifier.padding(start = 8.dp),
+            )
         }
 
         OutlinedTextField(
@@ -58,7 +65,7 @@ fun NewPlaylistScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 20.dp),
-            label = { Text("Name") },
+            label = { Text(stringResource(id = R.string.new_playlist_name)) },
             singleLine = true,
         )
 
@@ -68,7 +75,7 @@ fun NewPlaylistScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp),
-            label = { Text("Description") },
+            label = { Text(stringResource(id = R.string.new_playlist_description)) },
         )
 
         Button(
@@ -79,7 +86,7 @@ fun NewPlaylistScreen(
             enabled = name.isNotBlank(),
             modifier = Modifier.padding(top = 20.dp),
         ) {
-            Text("Сохранить")
+            Text(stringResource(id = R.string.save_button))
         }
     }
 }

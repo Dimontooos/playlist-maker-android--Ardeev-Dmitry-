@@ -105,7 +105,11 @@ fun PlaylistHost(
             arguments = listOf(navArgument("playlistId") { type = NavType.LongType }),
         ) { backStackEntry ->
             val playlistId = backStackEntry.arguments?.getLong("playlistId") ?: 0L
-            PlaylistDetailsScreen(playlistId = playlistId, onBackClick = { navigateBack() })
+            PlaylistDetailsRoute(
+                playlistId = playlistId,
+                onTrackClick = { trackId -> navigateToTrackDetails(trackId) },
+                onBackClick = { navigateBack() },
+            )
         }
 
         composable(

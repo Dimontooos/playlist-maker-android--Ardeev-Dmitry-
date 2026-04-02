@@ -21,6 +21,9 @@ interface TracksDao {
     @Query("SELECT * FROM tracks WHERE favorite = 1")
     fun getFavoriteTracks(): Flow<List<TrackEntity>>
 
+    @Query("SELECT * FROM tracks")
+    suspend fun getAllTracks(): List<TrackEntity>
+
     @Query("DELETE FROM tracks WHERE playlistId = :playlistId")
     suspend fun deleteTracksByPlaylistId(playlistId: Long)
 }

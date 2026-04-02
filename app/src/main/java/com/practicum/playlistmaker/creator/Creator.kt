@@ -11,9 +11,10 @@ import com.practicum.playlistmaker.data.TracksRepositoryImpl
 import com.practicum.playlistmaker.data.database.AppDatabase
 import com.practicum.playlistmaker.data.database.dao.TracksDao
 import com.practicum.playlistmaker.data.network.RetrofitNetworkClient
+import com.practicum.playlistmaker.data.network.RetrofitProvider
 import com.practicum.playlistmaker.data.preferences.SearchHistoryPreferences
-import com.practicum.playlistmaker.domain.api.PlaylistsRepository
 import com.practicum.playlistmaker.domain.api.NetworkClient
+import com.practicum.playlistmaker.domain.api.PlaylistsRepository
 import com.practicum.playlistmaker.domain.api.SearchHistoryRepository
 import com.practicum.playlistmaker.domain.api.TrackPlayer
 import com.practicum.playlistmaker.domain.api.TracksInteractor
@@ -24,8 +25,7 @@ import kotlinx.coroutines.SupervisorJob
 
 object Creator {
     private val appScope = kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val storage = Storage()
-    private val networkClient: NetworkClient = RetrofitNetworkClient(storage)
+    private val networkClient: NetworkClient = RetrofitNetworkClient(api = RetrofitProvider.api)
 
     private lateinit var appDatabase: AppDatabase
     private lateinit var searchHistoryPreferences: SearchHistoryPreferences
@@ -45,7 +45,9 @@ object Creator {
             searchHistoryPreferences = SearchHistoryPreferences(
                 dataStore = PreferenceDataStoreFactory.create(
                     scope = appScope,
-                    produceFile = { context.applicationContext.preferencesDataStoreFile("search_history.preferences_pb") },
+                    produceFile = {
+                        context.applicationContext.preferencesDataStoreFile("search_history.preferences_pb")
+                    },
                 ),
             )
         }
