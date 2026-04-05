@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,7 +39,7 @@ fun TrackListItem(
                 onClick = onClick,
                 onLongClick = { onLongClick?.invoke() },
             )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 2.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(
@@ -46,20 +50,30 @@ fun TrackListItem(
 
         Spacer(modifier = Modifier.size(12.dp))
 
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = track.trackName,
-                fontSize = 22.sp,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.Normal,
                 color = Color(0xFF1A1B22),
+                maxLines = 1,
             )
             Text(
                 text = "${track.artistName} • ${track.trackTime}",
-                fontSize = 15.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Normal,
                 color = Color(0xFFAEAFB4),
+                maxLines = 1,
             )
         }
+
+        Spacer(modifier = Modifier.width(8.dp))
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = Color(0xFFAEAFB4),
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
 

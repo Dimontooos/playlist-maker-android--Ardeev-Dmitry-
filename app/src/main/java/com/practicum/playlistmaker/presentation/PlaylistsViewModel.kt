@@ -25,9 +25,13 @@ class PlaylistsViewModel(
         }
     }
 
-    fun addNewPlaylist(name: String, description: String) {
+    fun addNewPlaylist(name: String, description: String, coverImageUri: String? = null) {
         viewModelScope.launch {
-            playlistsRepository.addNewPlaylist(name = name, description = description)
+            playlistsRepository.addNewPlaylist(
+                name = name,
+                description = description,
+                coverImageUri = coverImageUri,
+            )
         }
     }
 

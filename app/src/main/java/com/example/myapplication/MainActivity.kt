@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.rememberNavController
 import com.example.myapplication.ui.theme.MyApplicationTheme
 import com.practicum.playlistmaker.presentation.FavoritesViewModel
+import com.practicum.playlistmaker.presentation.NewPlaylistViewModel
 import com.practicum.playlistmaker.presentation.PlaylistsViewModel
 import com.practicum.playlistmaker.presentation.SearchViewModel
 
@@ -51,6 +52,7 @@ class MainActivity : ComponentActivity() {
     private val searchViewModel by viewModels<SearchViewModel> { SearchViewModel.getViewModelFactory() }
     private val playlistsViewModel by viewModels<PlaylistsViewModel> { PlaylistsViewModel.getViewModelFactory() }
     private val favoritesViewModel by viewModels<FavoritesViewModel> { FavoritesViewModel.getViewModelFactory() }
+    private val newPlaylistViewModel by viewModels<NewPlaylistViewModel> { NewPlaylistViewModel.getViewModelFactory() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,6 +65,7 @@ class MainActivity : ComponentActivity() {
                     searchViewModel = searchViewModel,
                     playlistsViewModel = playlistsViewModel,
                     favoritesViewModel = favoritesViewModel,
+                    newPlaylistViewModel = newPlaylistViewModel,
                     modifier = Modifier.fillMaxSize()
                 )
             }

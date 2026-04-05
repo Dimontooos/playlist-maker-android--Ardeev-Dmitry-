@@ -87,12 +87,13 @@ class DatabaseMock(
         )
     }
 
-    fun addNewPlaylist(name: String, description: String) {
+    fun addNewPlaylist(name: String, description: String, coverImageUri: String?) {
         playlists.add(
             Playlist(
                 id = playlists.size.toLong() + 1,
                 name = name,
                 description = description,
+                coverImageUri = coverImageUri,
                 tracks = emptyList(),
             ),
         )
