@@ -1,10 +1,7 @@
 package com.example.myapplication
 
-import android.Manifest
-import android.content.pm.PackageManager
+import android.content.Intent
 import android.net.Uri
-import android.os.Build
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -17,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -40,7 +38,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import coil.compose.SubcomposeAsyncImage
 import com.practicum.playlistmaker.presentation.NewPlaylistViewModel
 
@@ -56,28 +53,23 @@ fun NewPlaylistScreen(
     val context = LocalContext.current
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent(),
+        contract = ActivityResultContracts.OpenDocument(),
     ) { uri: Uri? ->
-        uri?.let { newPlaylistViewModel.setCoverImageUri(it.toString()) }
-    }
-
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { isGranted: Boolean ->
-        if (isGranted) {
-            imagePickerLauncher.launch("image/*")
-        } else {
-            Toast.makeText(
-                context,
-                context.getString(R.string.permission_required),
-                Toast.LENGTH_SHORT,
-            ).show()
+        uri?.let {
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+            try {
+                context.contentResolver.takePersistableUriPermission(it, flags)
+            } catch (_: SecurityException) {
+                // Some providers may not support persistable permissions.
+            }
+            newPlaylistViewModel.setCoverImageUri(it.toString())
         }
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .padding(16.dp),
     ) {
         Row(
@@ -112,22 +104,7 @@ fun NewPlaylistScreen(
                     .size(205.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .clickable {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            imagePickerLauncher.launch("image/*")
-                        } else {
-                            when {
-                                ContextCompat.checkSelfPermission(
-                                    context,
-                                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                                ) == PackageManager.PERMISSION_GRANTED -> {
-                                    imagePickerLauncher.launch("image/*")
-                                }
-
-                                else -> {
-                                    permissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
-                                }
-                            }
-                        }
+                        imagePickerLauncher.launch(arrayOf("image/*"))
                     },
             ) {
                 if (coverImageUri != null) {
@@ -155,6 +132,7 @@ fun NewPlaylistScreen(
                 }
             }
         }
+
         Text(
             text = stringResource(id = R.string.select_image),
             modifier = Modifier
@@ -168,7 +146,7 @@ fun NewPlaylistScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 20.dp),
-            label = { Text(stringResource(id = R.string.playlist_name_label)) },
+            label = { Text(stringResource(id = R.string.new_playlist_name)) },
             singleLine = true,
         )
 
@@ -178,7 +156,7 @@ fun NewPlaylistScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp),
-            label = { Text(stringResource(id = R.string.playlist_description_label)) },
+            label = { Text(stringResource(id = R.string.new_playlist_description)) },
         )
 
         Button(
@@ -189,7 +167,7 @@ fun NewPlaylistScreen(
             enabled = name.isNotBlank(),
             modifier = Modifier.padding(top = 20.dp),
         ) {
-            Text(stringResource(id = R.string.save))
+            Text(stringResource(id = R.string.save_button))
         }
     }
 }

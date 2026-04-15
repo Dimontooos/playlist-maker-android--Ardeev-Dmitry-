@@ -32,7 +32,7 @@ fun FloatButtonExample(
         ) {
             Icon(
                 imageVector = Icons.Filled.Add,
-                contentDescription = "This is FloatingActionButton",
+                contentDescription = null,
             )
         }
     }

@@ -1,7 +1,6 @@
 ﻿package com.example.myapplication
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,20 +8,22 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.practicum.playlistmaker.domain.models.Track
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -39,13 +40,17 @@ fun TrackListItem(
                 onClick = onClick,
                 onLongClick = { onLongClick?.invoke() },
             )
-            .padding(horizontal = 2.dp, vertical = 8.dp),
+            .padding(start = 6.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(
-            painter = painterResource(id = coverForTrack(track)),
-            contentDescription = "Трек ${track.trackName}",
+        AsyncImage(
+            model = track.image.takeIf { it.isNotBlank() },
+            contentDescription = stringResource(id = R.string.track_content_description, track.trackName),
+            placeholder = painterResource(id = R.drawable.ic_music),
+            error = painterResource(id = R.drawable.ic_music),
+            fallback = painterResource(id = R.drawable.ic_music),
             modifier = Modifier.size(45.dp),
+            contentScale = ContentScale.Crop,
         )
 
         Spacer(modifier = Modifier.size(12.dp))
@@ -53,32 +58,27 @@ fun TrackListItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = track.trackName,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Normal,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
                 color = Color(0xFF1A1B22),
                 maxLines = 1,
             )
             Text(
-                text = "${track.artistName} • ${track.trackTime}",
-                fontSize = 14.sp,
+                text = stringResource(id = R.string.track_artist_and_time, track.artistName, track.trackTime),
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Normal,
                 color = Color(0xFFAEAFB4),
                 maxLines = 1,
             )
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = Icons.Filled.ChevronRight,
             contentDescription = null,
-            tint = Color(0xFFAEAFB4),
+            tint = Color(0xFFA0A2A6),
             modifier = Modifier.size(24.dp),
         )
     }
-}
-
-private fun coverForTrack(track: Track): Int {
-    return R.drawable.ic_music
 }
 
 @Composable

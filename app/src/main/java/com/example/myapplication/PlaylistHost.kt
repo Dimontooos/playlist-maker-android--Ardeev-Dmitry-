@@ -1,4 +1,4 @@
-﻿package com.example.myapplication
+package com.example.myapplication
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -91,6 +91,7 @@ fun PlaylistHost(
             FavoritesScreen(
                 favoritesViewModel = favoritesViewModel,
                 onTrackClick = { trackId -> navigateToTrackDetails(trackId) },
+                onBackClick = { navigateBack() },
             )
         }
 
@@ -107,9 +108,9 @@ fun PlaylistHost(
             arguments = listOf(navArgument("playlistId") { type = NavType.LongType }),
         ) { backStackEntry ->
             val playlistId = backStackEntry.arguments?.getLong("playlistId") ?: 0L
-            PlaylistDetailsScreen(
+            PlaylistDetailsRoute(
                 playlistId = playlistId,
-                playlistsViewModel = playlistsViewModel,
+                onTrackClick = { trackId -> navigateToTrackDetails(trackId) },
                 onBackClick = { navigateBack() },
             )
         }
