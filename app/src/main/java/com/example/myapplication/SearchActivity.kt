@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.theme.MyApplicationTheme
@@ -176,9 +177,7 @@ fun SearchScreen(
             is SearchState.Success -> {
                 val tracks = (screenState as SearchState.Success).list
                 if (tracks.isEmpty()) {
-                    SearchPlaceholder(
-                        title = stringResource(id = R.string.search_nothing_found),
-                    )
+                    SearchNothingFoundPlaceholder()
                 } else {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(tracks.size) { index ->
@@ -190,11 +189,89 @@ fun SearchScreen(
             }
 
             is SearchState.Fail -> {
-                SearchPlaceholder(
-                    title = stringResource(id = R.string.search_server_error),
-                    actionTitle = stringResource(id = R.string.search_retry),
-                    onActionClick = { viewModel.retryLastRequest() },
+                SearchNoInternetPlaceholder(
+                    onRetryClick = { viewModel.retryLastRequest() },
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchNothingFoundPlaceholder() {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 114.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.smile),
+                contentDescription = null,
+                modifier = Modifier.size(120.dp),
+            )
+            Text(
+                text = stringResource(id = R.string.search_nothing_found),
+                color = Color(0xFF1A1B22),
+                fontFamily = YsDisplayFontFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 19.sp,
+                lineHeight = 22.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .width(312.dp)
+                    .padding(top = 16.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchNoInternetPlaceholder(
+    onRetryClick: () -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 114.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.not_wifi),
+                contentDescription = null,
+                modifier = Modifier.size(120.dp),
+            )
+            Text(
+                text = stringResource(id = R.string.search_no_internet_title),
+                color = Color(0xFF1A1B22),
+                fontFamily = YsDisplayFontFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 19.sp,
+                lineHeight = 22.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .width(312.dp)
+                    .padding(top = 16.dp),
+            )
+            Text(
+                text = stringResource(id = R.string.search_no_internet_message),
+                color = Color(0xFF1A1B22),
+                fontFamily = YsDisplayFontFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 19.sp,
+                lineHeight = 22.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .width(312.dp)
+                    .padding(top = 16.dp),
+            )
+            Button(
+                onClick = onRetryClick,
+                modifier = Modifier.padding(top = 16.dp),
+            ) {
+                Text(text = stringResource(id = R.string.search_retry))
             }
         }
     }
@@ -203,13 +280,14 @@ fun SearchScreen(
 @Composable
 private fun SearchPlaceholder(
     title: String,
+    imageResId: Int = R.drawable.ic_music,
     actionTitle: String? = null,
     onActionClick: (() -> Unit)? = null,
 ) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Image(
-                painter = painterResource(id = R.drawable.ic_music),
+                painter = painterResource(id = imageResId),
                 contentDescription = null,
                 modifier = Modifier.size(90.dp),
             )

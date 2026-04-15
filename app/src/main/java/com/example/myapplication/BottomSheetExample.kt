@@ -55,7 +55,7 @@ fun BottomSheetExample(
                         .size(32.dp)
                         .padding(top = 16.dp),
                     imageVector = Icons.Default.Home,
-                    contentDescription = "Icon",
+                    contentDescription = null,
                 )
             }
         }

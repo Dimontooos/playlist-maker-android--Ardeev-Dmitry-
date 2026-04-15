@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -43,10 +45,10 @@ fun TrackListItem(
     ) {
         AsyncImage(
             model = track.image.takeIf { it.isNotBlank() },
-            contentDescription = "Трек ${track.trackName}",
-            placeholder = androidx.compose.ui.res.painterResource(id = R.drawable.ic_music),
-            error = androidx.compose.ui.res.painterResource(id = R.drawable.ic_music),
-            fallback = androidx.compose.ui.res.painterResource(id = R.drawable.ic_music),
+            contentDescription = stringResource(id = R.string.track_content_description, track.trackName),
+            placeholder = painterResource(id = R.drawable.ic_music),
+            error = painterResource(id = R.drawable.ic_music),
+            fallback = painterResource(id = R.drawable.ic_music),
             modifier = Modifier.size(45.dp),
             contentScale = ContentScale.Crop,
         )
@@ -59,12 +61,14 @@ fun TrackListItem(
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color(0xFF1A1B22),
+                maxLines = 1,
             )
             Text(
-                text = "${track.artistName} • ${track.trackTime}",
+                text = stringResource(id = R.string.track_artist_and_time, track.artistName, track.trackTime),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Normal,
                 color = Color(0xFFAEAFB4),
+                maxLines = 1,
             )
         }
 

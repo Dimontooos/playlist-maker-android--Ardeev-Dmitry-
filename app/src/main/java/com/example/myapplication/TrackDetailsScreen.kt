@@ -32,10 +32,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.practicum.playlistmaker.presentation.TrackDetailsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,6 +84,19 @@ fun TrackDetailsRoute(
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
+
+        AsyncImage(
+            model = current.image.takeIf { it.isNotBlank() },
+            contentDescription = current.trackName,
+            placeholder = painterResource(id = R.drawable.ic_music),
+            error = painterResource(id = R.drawable.ic_music),
+            fallback = painterResource(id = R.drawable.ic_music),
+            modifier = Modifier
+                .padding(top = 20.dp)
+                .size(220.dp)
+                .align(Alignment.CenterHorizontally),
+            contentScale = ContentScale.Crop,
+        )
 
         Text(current.trackName, fontSize = 24.sp, modifier = Modifier.padding(top = 20.dp))
         Text(

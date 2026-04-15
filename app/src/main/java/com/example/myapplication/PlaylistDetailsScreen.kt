@@ -1,7 +1,9 @@
 ﻿package com.example.myapplication
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -26,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -102,6 +106,7 @@ fun PlaylistScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -111,6 +116,17 @@ fun PlaylistScreen(
                     .size(24.dp)
                     .clickable(onClick = onBackClick),
             )
+            Icon(
+                imageVector = Icons.Default.Delete,
+                contentDescription = null,
+                tint = Color(0xFFB3261E),
+                modifier = Modifier
+                    .size(24.dp)
+                    .clickable {
+                        playlistViewModel.deletePlaylist()
+                        onBackClick()
+                    },
+            )
         }
 
         Box(
@@ -119,12 +135,24 @@ fun PlaylistScreen(
                 .padding(top = 28.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_music),
-                contentDescription = current.name,
-                colorFilter = ColorFilter.tint(Color(0xFFAEAFB4)),
-                modifier = Modifier.size(72.dp),
-            )
+            if (current.coverImageUri.isNullOrBlank()) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_music),
+                    contentDescription = current.name,
+                    colorFilter = ColorFilter.tint(Color(0xFFAEAFB4)),
+                    modifier = Modifier.size(72.dp),
+                )
+            } else {
+                AsyncImage(
+                    model = current.coverImageUri,
+                    contentDescription = current.name,
+                    placeholder = painterResource(id = R.drawable.ic_music),
+                    error = painterResource(id = R.drawable.ic_music),
+                    fallback = painterResource(id = R.drawable.ic_music),
+                    modifier = Modifier.size(72.dp),
+                    contentScale = ContentScale.Crop,
+                )
+            }
         }
 
         Text(
@@ -149,7 +177,11 @@ fun PlaylistScreen(
         )
 
         Text(
-            text = "$totalMinutes минут • ${current.tracks.size} треков",
+            text = stringResource(
+                id = R.string.playlist_total_time_and_count,
+                totalMinutes,
+                current.tracks.size,
+            ),
             fontSize = 14.sp,
             lineHeight = 16.sp,
             color = Color(0xFF1A1B22),
@@ -180,21 +212,27 @@ fun PlaylistScreen(
                 PlaylistTrackListItem(
                     track = track,
                     onClick = { onClick(track.id.toInt()) },
+                    onLongClick = { playlistViewModel.deleteTrackFromPlaylist(track) },
                 )
             }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PlaylistTrackListItem(
     track: Track,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
             .padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -219,7 +257,7 @@ private fun PlaylistTrackListItem(
                 color = Color(0xFF1A1B22),
             )
             Text(
-                text = "${track.artistName} • ${track.trackTime}",
+                text = stringResource(id = R.string.track_artist_and_time, track.artistName, track.trackTime),
                 fontSize = 11.sp,
                 lineHeight = 14.sp,
                 color = Color(0xFFAEAFB4),

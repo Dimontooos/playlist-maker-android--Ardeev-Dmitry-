@@ -9,6 +9,7 @@ import com.practicum.playlistmaker.domain.models.Track
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 
 class FavoritesViewModel(
     private val tracksRepository: TracksRepository,
@@ -22,6 +23,12 @@ class FavoritesViewModel(
             tracksRepository.getFavoriteTracks().collect { tracks ->
                 _favoriteTracks.value = tracks
             }
+        }
+    }
+
+    fun toggleFavorite(track: Track, isFavorite: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            tracksRepository.updateTrackFavoriteStatus(track, isFavorite)
         }
     }
 

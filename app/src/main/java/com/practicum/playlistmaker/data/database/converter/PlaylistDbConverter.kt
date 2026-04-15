@@ -9,6 +9,7 @@ fun PlaylistWithTracks.toPlaylist(): Playlist {
         id = playlist.id,
         name = playlist.name,
         description = playlist.description,
+        coverImageUri = playlist.coverImageUri,
         tracks = tracks.map { it.toTrack() },
     )
 }
@@ -18,6 +19,7 @@ fun Playlist.toEntity(): PlaylistEntity {
         id = id,
         name = name,
         description = description,
+        coverImageUri = coverImageUri,
     )
 }
 

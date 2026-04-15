@@ -9,5 +9,6 @@ data class PlaylistEntity(
     val id: Long = 0L,
     val name: String,
     val description: String,
+    val coverImageUri: String? = null,
 )
 

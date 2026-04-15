@@ -1,4 +1,4 @@
-﻿package com.example.myapplication
+package com.example.myapplication
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.practicum.playlistmaker.presentation.FavoritesViewModel
+import com.practicum.playlistmaker.presentation.NewPlaylistViewModel
 import com.practicum.playlistmaker.presentation.PlaylistsViewModel
 import com.practicum.playlistmaker.presentation.SearchViewModel
 
@@ -18,6 +19,7 @@ fun PlaylistHost(
     searchViewModel: SearchViewModel,
     playlistsViewModel: PlaylistsViewModel,
     favoritesViewModel: FavoritesViewModel,
+    newPlaylistViewModel: NewPlaylistViewModel,
     modifier: Modifier = Modifier,
 ) {
     val hostController = navController as NavHostController
@@ -89,12 +91,13 @@ fun PlaylistHost(
             FavoritesScreen(
                 favoritesViewModel = favoritesViewModel,
                 onTrackClick = { trackId -> navigateToTrackDetails(trackId) },
+                onBackClick = { navigateBack() },
             )
         }
 
         composable(route = PlaylistScreen.NewPlaylist.route) {
             NewPlaylistScreen(
-                playlistsViewModel = playlistsViewModel,
+                newPlaylistViewModel = newPlaylistViewModel,
                 onSaved = { navigateBack() },
                 onBackClick = { navigateBack() },
             )
