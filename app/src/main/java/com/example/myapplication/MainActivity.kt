@@ -3,6 +3,8 @@
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,15 +43,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.rememberNavController
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import com.practicum.playlistmaker.presentation.FavoritesViewModel
+import com.practicum.playlistmaker.presentation.NewPlaylistViewModel
+import com.practicum.playlistmaker.presentation.PlaylistsViewModel
+import com.practicum.playlistmaker.presentation.SearchViewModel
 
 class MainActivity : ComponentActivity() {
+    private val searchViewModel by viewModels<SearchViewModel> { SearchViewModel.getViewModelFactory() }
+    private val playlistsViewModel by viewModels<PlaylistsViewModel> { PlaylistsViewModel.getViewModelFactory() }
+    private val favoritesViewModel by viewModels<FavoritesViewModel> { FavoritesViewModel.getViewModelFactory() }
+    private val newPlaylistViewModel by viewModels<NewPlaylistViewModel> { NewPlaylistViewModel.getViewModelFactory() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             MyApplicationTheme {
                 val navController = rememberNavController()
                 PlaylistHost(
                     navController = navController,
+                    searchViewModel = searchViewModel,
+                    playlistsViewModel = playlistsViewModel,
+                    favoritesViewModel = favoritesViewModel,
+                    newPlaylistViewModel = newPlaylistViewModel,
                     modifier = Modifier.fillMaxSize()
                 )
             }
@@ -59,7 +75,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainScreen(
-    onSearchClick: () -> Unit,
+    onSongsClick: () -> Unit,
+    onPlaylistsClick: () -> Unit,
+    onFavoritesClick: () -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -92,17 +110,17 @@ fun MainScreen(
             MainMenuItem(
                 title = stringResource(id = R.string.search_button_title),
                 icon = Icons.Outlined.Search,
-                onClick = onSearchClick
+                onClick = onSongsClick
             )
             MainMenuItem(
                 title = stringResource(id = R.string.playlists_button_title),
                 icon = Icons.Filled.LibraryMusic,
-                onClick = {}
+                onClick = onPlaylistsClick
             )
             MainMenuItem(
                 title = stringResource(id = R.string.favorites_button_title),
                 icon = Icons.Outlined.FavoriteBorder,
-                onClick = {}
+                onClick = onFavoritesClick
             )
             MainMenuItem(
                 title = stringResource(id = R.string.settings_button_title),
@@ -162,6 +180,6 @@ private fun MainMenuItem(
 @Composable
 fun MainScreenPreview() {
     MyApplicationTheme {
-        MainScreen(onSearchClick = {}, onSettingsClick = {})
+        MainScreen(onSongsClick = {}, onPlaylistsClick = {}, onFavoritesClick = {}, onSettingsClick = {})
     }
 }
